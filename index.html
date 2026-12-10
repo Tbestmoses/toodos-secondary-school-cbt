@@ -7,7 +7,7 @@
 :root{--navy:#10284b;--blue:#1e5aa8;--gold:#e5b642;--ink:#172337;--muted:#66758a;--bg:#f3f6fb;--line:#dce4ef;--white:#fff;--green:#18865b;--red:#c43d4b}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial}
 header{background:linear-gradient(115deg,#10284b,#1c4e87);color:white;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
-.brand{display:flex;align-items:center;gap:12px}.logo{width:44px;height:44px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:20px}.brand h1{font-size:19px;margin:0}.brand small{opacity:.8}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:52px;height:52px;display:block;object-fit:contain;border-radius:10px;border:2px solid var(--gold);flex:0 0 52px}.brand h1{font-size:19px;margin:0}.brand small{opacity:.8}
 main{max-width:1180px;margin:24px auto;padding:0 16px}.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rolebar{display:flex;gap:6px;flex-wrap:wrap}.btn,button,select,input,textarea{font:inherit}.btn,button{border:0;border-radius:9px;padding:10px 14px;background:var(--blue);color:#fff;cursor:pointer;font-weight:650}.btn.secondary,button.secondary{background:#e8eef7;color:var(--navy)}button.gold{background:var(--gold);color:#172337}button.danger{background:var(--red)}button:disabled{opacity:.45;cursor:not-allowed}
 .panel{background:white;border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 5px 20px #17365b0a;margin-bottom:16px}.hero{display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}.hero h2{margin:0 0 5px;font-size:25px;color:var(--navy)}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.stat{padding:16px;border-radius:12px;background:#f7f9fc;border:1px solid var(--line)}.stat strong{font-size:25px;color:var(--navy);display:block}.stat span{font-size:13px;color:var(--muted)}
 h2,h3{color:var(--navy)}h3{margin:0 0 12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1;min-width:140px}label{font-weight:650;font-size:13px;display:block;margin:9px 0 5px}input,select,textarea{width:100%;padding:10px;border:1px solid #cbd6e4;border-radius:8px;background:#fff;color:var(--ink)}textarea{min-height:75px;resize:vertical}
@@ -21,7 +21,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:520px){header{padding:14px}.brand h1{font-size:16px}.grid{grid-template-columns:1fr 1fr}main{margin:14px auto}.panel{padding:14px}.qnav{grid-template-columns:repeat(6,1fr)}th,td{padding:8px}}
 </style></head>
 <body>
-<header><div class="brand"><div class="logo">T</div><div><h1>TOODOS SECONDARY SCHOOL</h1><small>Computer-Based Test Examination Portal</small></div></div><div class="toolbar"><span id="currentRole" class="tag">Student Portal</span><button type="button" onclick="openAdminLogin()">Administrator login</button></div></header>
+<header><div class="brand"><img class="logo" src="toodos-world-logo.jpg" alt="Toodos World school logo"><div><h1>TOODOS SECONDARY SCHOOL</h1><small>Computer-Based Test Examination Portal</small></div></div><div class="toolbar"><span id="currentRole" class="tag">Student Portal</span><button type="button" onclick="openAdminLogin()">Administrator login</button></div></header>
 <main>
 <section id="adminLoginView" class="hidden">
 <div class="panel" style="max-width:520px;margin:20px auto">
@@ -51,7 +51,26 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 </section>
 <section id="adminView" class="hidden">
 <div class="panel hero"><div><h2>Administrator Dashboard</h2><div class="muted">School-wide examination administration and oversight.</div></div><div class="row" style="flex:0 0 auto"><span class="tag">Administration</span><button type="button" class="danger" onclick="adminLogout()">Log out</button></div></div>
-<div class="grid"><div class="stat"><strong>6</strong><span>Class levels</span></div><div class="stat"><strong id="adminQ">30</strong><span>Sample questions</span></div><div class="stat"><strong id="attemptCount">0</strong><span>Recorded demo attempts</span></div><div class="stat"><strong>4</strong><span>Core portals/modules</span></div></div>
+<div class="grid"><div class="stat"><strong>6</strong><span>Class levels</span></div><div class="stat"><strong id="adminQ">30</strong><span>Sample questions</span></div><div class="stat"><strong id="attemptCount">0</strong><span>Recorded demo attempts</span></div><div class="stat"><strong id="studentCount">0</strong><span>Student records (demo)</span></div></div>
+<div class="panel">
+<h3>Student Management</h3>
+<p class="muted">Add, search and edit demonstration student records in one dashboard. These records are saved only in this browser and are NOT connected to Firebase or shared with other devices. Use fictional test details only; do not enter real student information.</p>
+<div class="row"><button type="button" onclick="showStudentManager()">Register Student</button><button type="button" class="secondary" onclick="renderStudents()">View All Students</button></div>
+<div id="studentRegisterBox" class="hidden">
+<h3 style="margin-top:18px">Register a demonstration student</h3>
+<div class="notice">Use fictional test details only. Do not enter real student information in this demonstration.</div>
+<form id="demoStudentForm">
+<div class="row"><div><label for="regFullName">Full name</label><input id="regFullName" required maxlength="100" placeholder="e.g. Demo Student"></div><div><label for="regClass">Class</label><select id="regClass"><option>JSS 1</option><option>JSS 2</option><option>JSS 3</option><option>SS 1</option><option>SS 2</option><option>SS 3</option></select></div></div>
+<div class="row"><div><label for="regSession">Academic session</label><input id="regSession" value="2026/2027" maxlength="9" required></div><div><label for="regAdmission">Admission number (automatic)</label><input id="regAdmission" readonly placeholder="Generated when saved"></div></div>
+<p class="row"><button type="submit">Save demo student</button><button type="button" class="secondary" onclick="hideStudentManager()">Cancel</button></p>
+</form>
+</div>
+<div id="studentListBox" style="margin-top:16px"><h3>Registered demonstration students</h3>
+<div class="row" style="margin:10px 0"><div><label for="studentSearch">Search by admission number, full name, class or session</label><input id="studentSearch" type="search" placeholder="e.g. TSS/2026/001 or Demo Student" autocomplete="off"></div><div style="flex:0 0 auto;min-width:110px;align-self:end"><button type="button" class="secondary" onclick="clearStudentSearch()">Clear search</button></div></div>
+<p id="studentSearchStatus" class="muted" aria-live="polite"></p>
+<div id="studentTable" class="muted">No demonstration students registered in this browser yet.</div></div>
+</div>
+
 <div class="panel"><h3>School configuration</h3><div class="row"><div><label>School name</label><input value="Toodos Secondary School" readonly></div><div><label>Classes covered</label><input value="JSS 1, JSS 2, JSS 3, SS 1, SS 2, SS 3" readonly></div></div><p class="muted">The production administrator will be able to create student and teacher accounts, assign subjects, schedule examinations, manage results, and configure access permissions.</p></div>
 <div class="panel"><h3>Examination activity</h3><div id="attemptsList" class="muted">No examination attempts recorded in this browser yet.</div></div>
 <div class="panel"><h3>System controls</h3><p>Data backup, account permissions, audit logs, examination scheduling, result publication, and school-wide settings are planned for the production version.</p><div class="notice">Demo notice: this standalone preview stores data only in the current browser. It does not yet provide secure server-side accounts, shared school databases, or centralised backups.</div></div>
@@ -107,6 +126,37 @@ function submitExam(auto){if(!timer&&$("examPanel").classList.contains("hidden")
 function createExam(){exam={title:$("newTitle").value,cls:$("newClass").value,duration:Math.max(1,Number($("newDuration").value)||5)};$("examSettings").textContent=`Current settings: ${exam.title} | ${exam.cls} | ${exam.duration} minutes`;alert("Demo examination settings updated.");}
 function addQuestion(){let text=$("qText").value.trim(),opts=[$("optA").value.trim(),$("optB").value.trim(),$("optC").value.trim(),$("optD").value.trim()];if(!text||opts.some(x=>!x)){alert("Enter the question and all four options.");return;}let ans=Number($("correct").value);bank.push({id:Date.now(),text,opts,ans,correctText:opts[ans],cls:$("qClass").value});$("qText").value="";["optA","optB","optC","optD"].forEach(x=>$(x).value="");renderBank();$("adminQ").textContent=bank.length;$("qTotal").textContent=bank.length;alert("Question added to this browser's demonstration question bank.");}
 function renderBank(){$("questionTable").innerHTML=bank.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.text)}</td><td>${"ABCD"[q.ans]}</td><td>${q.cls}</td></tr>`).join("");}
+// Demonstration-only student register. It is local to this browser and is not a secure school database.
+let demoStudents=[];
+try{demoStudents=JSON.parse(localStorage.getItem("toodosDemoStudents")||"[]");if(!Array.isArray(demoStudents))demoStudents=[];}catch(e){demoStudents=[];}
+function showStudentManager(){$("studentRegisterBox").classList.remove("hidden");$("regFullName").focus();}
+function hideStudentManager(){$("studentRegisterBox").classList.add("hidden");$("demoStudentForm").reset();}
+function nextDemoAdmission(){let year=new Date().getFullYear();let prefix=`TSS/${year}/`;let max=demoStudents.reduce((m,s)=>{let n=String(s.admissionNumber||"");let match=n.match(new RegExp("^TSS/"+year+"/(\\d{3})$"));return match?Math.max(m,Number(match[1])):m;},0);return prefix+String(max+1).padStart(3,"0");}
+function renderStudents(){let box=$("studentTable");$("studentCount").textContent=demoStudents.length;let search=$("studentSearch");let term=search?search.value.trim().toLowerCase():"";if(!demoStudents.length){box.innerHTML="No demonstration students registered in this browser yet.";$("studentSearchStatus").textContent="";return;}let filtered=demoStudents.filter(s=>[s.admissionNumber,s.fullName,s.className,s.session].some(v=>String(v||"").toLowerCase().includes(term)));$("studentSearchStatus").textContent=term?`${filtered.length} of ${demoStudents.length} student record(s) match your search.`:`Showing all ${demoStudents.length} demonstration student record(s).`;if(!filtered.length){box.innerHTML="No matching student records. Check the spelling or try the admission number.";return;}box.innerHTML=`<div class="tablewrap"><table><thead><tr><th>Admission number</th><th>Full name</th><th>Class</th><th>Session</th><th>Action</th></tr></thead><tbody>${filtered.map(s=>`<tr><td>${esc(s.admissionNumber)}</td><td>${esc(s.fullName)}</td><td>${esc(s.className)}</td><td>${esc(s.session)}</td><td><button type="button" class="secondary" onclick="editDemoStudent(${demoStudents.indexOf(s)})">Edit</button></td></tr>`).join("")}</tbody></table></div>`;}
+function editDemoStudent(index){
+  const student=demoStudents[index];
+  if(!student)return;
+  const fullName=prompt("Edit full name:",student.fullName);
+  if(fullName===null)return;
+  if(!fullName.trim()){alert("Full name cannot be empty.");return;}
+  const className=prompt("Edit class (JSS 1, JSS 2, JSS 3, SS 1, SS 2 or SS 3):",student.className);
+  if(className===null)return;
+  const allowed=["JSS 1","JSS 2","JSS 3","SS 1","SS 2","SS 3"];
+  if(!allowed.includes(className.trim())){alert("Please enter one of the listed class names exactly.");return;}
+  const session=prompt("Edit academic session (e.g. 2026/2027):",student.session);
+  if(session===null)return;
+  if(!/^\d{4}\/\d{4}$/.test(session.trim())){alert("Enter the session in YYYY/YYYY format, for example 2026/2027.");return;}
+  demoStudents[index]={...student,fullName:fullName.trim(),className:className.trim(),session:session.trim()};
+  try{localStorage.setItem("toodosDemoStudents",JSON.stringify(demoStudents));}
+  catch(e){demoStudents[index]=student;alert("Could not save the change in this browser.");return;}
+  renderStudents();
+  alert("Demonstration student details updated. The admission number was kept unchanged.");
+}
+function clearStudentSearch(){let search=$("studentSearch");if(search)search.value="";renderStudents();}
+$("studentSearch").addEventListener("input",renderStudents);
+$("demoStudentForm").addEventListener("submit",event=>{event.preventDefault();let fullName=$("regFullName").value.trim();if(!fullName){alert("Enter a fictional test name.");return;}let admissionNumber=nextDemoAdmission();let record={admissionNumber,fullName,className:$("regClass").value,session:$("regSession").value.trim()};demoStudents.push(record);try{localStorage.setItem("toodosDemoStudents",JSON.stringify(demoStudents));}catch(e){alert("This browser could not save the demo record. Check browser storage settings.");demoStudents.pop();return;}$("regAdmission").value=admissionNumber;renderStudents();alert("Demonstration record saved in this browser only. No student login account was created.");$("demoStudentForm").reset();$("regSession").value="2026/2027";});
+renderStudents();
+
 function renderAttempts(){$("attemptCount").textContent=attempts.length;$("attemptsList").innerHTML=attempts.length?`<div class="tablewrap"><table><tr><th>Student</th><th>Class</th><th>Score</th><th>Percentage</th><th>Date</th></tr>${attempts.map(a=>`<tr><td>${esc(a.name)}</td><td>${a.cls}</td><td>${a.score}/${a.total}</td><td>${a.percent}%</td><td>${a.date}</td></tr>`).join("")}</table></div>`:"No examination attempts recorded in this browser yet.";}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}function escAttr(s){return esc(s).replace(/"/g,"&quot;");}
 bank.forEach(q=>q.correctText=q.opts[q.ans]);renderBank();
@@ -148,6 +198,7 @@ function showAdminDashboard() {
   byId("adminView").classList.remove("hidden");
   byId("currentRole").textContent = "Administrator";
   if (typeof renderAttempts === "function") renderAttempts();
+  if (typeof renderStudents === "function") renderStudents();
 }
 
 window.openAdminLogin = () => {
