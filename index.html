@@ -51,24 +51,24 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
 </section>
 <section id="adminView" class="hidden">
 <div class="panel hero"><div><h2>Administrator Dashboard</h2><div class="muted">School-wide examination administration and oversight.</div></div><div class="row" style="flex:0 0 auto"><span class="tag">Administration</span><button type="button" class="danger" onclick="adminLogout()">Log out</button></div></div>
-<div class="grid"><div class="stat"><strong>6</strong><span>Class levels</span></div><div class="stat"><strong id="adminQ">30</strong><span>Sample questions</span></div><div class="stat"><strong id="attemptCount">0</strong><span>Recorded demo attempts</span></div><div class="stat"><strong id="studentCount">0</strong><span>Student records (demo)</span></div></div>
+<div class="grid"><div class="stat"><strong>6</strong><span>Class levels</span></div><div class="stat"><strong id="adminQ">30</strong><span>Sample questions</span></div><div class="stat"><strong id="attemptCount">0</strong><span>Recorded demo attempts</span></div><div class="stat"><strong id="studentCount">0</strong><span>Student records in Firestore</span></div></div>
 <div class="panel">
 <h3>Student Management</h3>
-<p class="muted">Add, search and edit demonstration student records in one dashboard. These records are saved only in this browser and are NOT connected to Firebase or shared with other devices. Use fictional test details only; do not enter real student information.</p>
+<p class="muted">Add, search and edit student records stored in this school's Firestore database. This prototype does not create student login accounts. Test with fictional details only.</p>
 <div class="row"><button type="button" onclick="showStudentManager()">Register Student</button><button type="button" class="secondary" onclick="renderStudents()">View All Students</button></div>
 <div id="studentRegisterBox" class="hidden">
-<h3 style="margin-top:18px">Register a demonstration student</h3>
-<div class="notice">Use fictional test details only. Do not enter real student information in this demonstration.</div>
+<h3 style="margin-top:18px">Register a test student</h3>
+<div class="notice">Use fictional test details only during this setup. Student login accounts are not created by this form.</div>
 <form id="demoStudentForm">
 <div class="row"><div><label for="regFullName">Full name</label><input id="regFullName" required maxlength="100" placeholder="e.g. Demo Student"></div><div><label for="regClass">Class</label><select id="regClass"><option>JSS 1</option><option>JSS 2</option><option>JSS 3</option><option>SS 1</option><option>SS 2</option><option>SS 3</option></select></div></div>
 <div class="row"><div><label for="regSession">Academic session</label><input id="regSession" value="2026/2027" maxlength="9" required></div><div><label for="regAdmission">Admission number (automatic)</label><input id="regAdmission" readonly placeholder="Generated when saved"></div></div>
-<p class="row"><button type="submit">Save demo student</button><button type="button" class="secondary" onclick="hideStudentManager()">Cancel</button></p>
+<p class="row"><button type="submit" id="saveStudentButton">Save student record</button><button type="button" class="secondary" onclick="hideStudentManager()">Cancel</button></p>
 </form>
 </div>
-<div id="studentListBox" style="margin-top:16px"><h3>Registered demonstration students</h3>
+<div id="studentListBox" style="margin-top:16px"><h3>Registered students</h3>
 <div class="row" style="margin:10px 0"><div><label for="studentSearch">Search by admission number, full name, class or session</label><input id="studentSearch" type="search" placeholder="e.g. TSS/2026/001 or Demo Student" autocomplete="off"></div><div style="flex:0 0 auto;min-width:110px;align-self:end"><button type="button" class="secondary" onclick="clearStudentSearch()">Clear search</button></div></div>
 <p id="studentSearchStatus" class="muted" aria-live="polite"></p>
-<div id="studentTable" class="muted">No demonstration students registered in this browser yet.</div></div>
+<div id="studentTable" class="muted">Student records will appear here after Firestore loads.</div></div>
 </div>
 
 <div class="panel"><h3>School configuration</h3><div class="row"><div><label>School name</label><input value="Toodos Secondary School" readonly></div><div><label>Classes covered</label><input value="JSS 1, JSS 2, JSS 3, SS 1, SS 2, SS 3" readonly></div></div><p class="muted">The production administrator will be able to create student and teacher accounts, assign subjects, schedule examinations, manage results, and configure access permissions.</p></div>
@@ -126,36 +126,11 @@ function submitExam(auto){if(!timer&&$("examPanel").classList.contains("hidden")
 function createExam(){exam={title:$("newTitle").value,cls:$("newClass").value,duration:Math.max(1,Number($("newDuration").value)||5)};$("examSettings").textContent=`Current settings: ${exam.title} | ${exam.cls} | ${exam.duration} minutes`;alert("Demo examination settings updated.");}
 function addQuestion(){let text=$("qText").value.trim(),opts=[$("optA").value.trim(),$("optB").value.trim(),$("optC").value.trim(),$("optD").value.trim()];if(!text||opts.some(x=>!x)){alert("Enter the question and all four options.");return;}let ans=Number($("correct").value);bank.push({id:Date.now(),text,opts,ans,correctText:opts[ans],cls:$("qClass").value});$("qText").value="";["optA","optB","optC","optD"].forEach(x=>$(x).value="");renderBank();$("adminQ").textContent=bank.length;$("qTotal").textContent=bank.length;alert("Question added to this browser's demonstration question bank.");}
 function renderBank(){$("questionTable").innerHTML=bank.map((q,i)=>`<tr><td>${i+1}</td><td>${esc(q.text)}</td><td>${"ABCD"[q.ans]}</td><td>${q.cls}</td></tr>`).join("");}
-// Demonstration-only student register. It is local to this browser and is not a secure school database.
-let demoStudents=[];
-try{demoStudents=JSON.parse(localStorage.getItem("toodosDemoStudents")||"[]");if(!Array.isArray(demoStudents))demoStudents=[];}catch(e){demoStudents=[];}
-function showStudentManager(){$("studentRegisterBox").classList.remove("hidden");$("regFullName").focus();}
-function hideStudentManager(){$("studentRegisterBox").classList.add("hidden");$("demoStudentForm").reset();}
-function nextDemoAdmission(){let year=new Date().getFullYear();let prefix=`TSS/${year}/`;let max=demoStudents.reduce((m,s)=>{let n=String(s.admissionNumber||"");let match=n.match(new RegExp("^TSS/"+year+"/(\\d{3})$"));return match?Math.max(m,Number(match[1])):m;},0);return prefix+String(max+1).padStart(3,"0");}
-function renderStudents(){let box=$("studentTable");$("studentCount").textContent=demoStudents.length;let search=$("studentSearch");let term=search?search.value.trim().toLowerCase():"";if(!demoStudents.length){box.innerHTML="No demonstration students registered in this browser yet.";$("studentSearchStatus").textContent="";return;}let filtered=demoStudents.filter(s=>[s.admissionNumber,s.fullName,s.className,s.session].some(v=>String(v||"").toLowerCase().includes(term)));$("studentSearchStatus").textContent=term?`${filtered.length} of ${demoStudents.length} student record(s) match your search.`:`Showing all ${demoStudents.length} demonstration student record(s).`;if(!filtered.length){box.innerHTML="No matching student records. Check the spelling or try the admission number.";return;}box.innerHTML=`<div class="tablewrap"><table><thead><tr><th>Admission number</th><th>Full name</th><th>Class</th><th>Session</th><th>Action</th></tr></thead><tbody>${filtered.map(s=>`<tr><td>${esc(s.admissionNumber)}</td><td>${esc(s.fullName)}</td><td>${esc(s.className)}</td><td>${esc(s.session)}</td><td><button type="button" class="secondary" onclick="editDemoStudent(${demoStudents.indexOf(s)})">Edit</button></td></tr>`).join("")}</tbody></table></div>`;}
-function editDemoStudent(index){
-  const student=demoStudents[index];
-  if(!student)return;
-  const fullName=prompt("Edit full name:",student.fullName);
-  if(fullName===null)return;
-  if(!fullName.trim()){alert("Full name cannot be empty.");return;}
-  const className=prompt("Edit class (JSS 1, JSS 2, JSS 3, SS 1, SS 2 or SS 3):",student.className);
-  if(className===null)return;
-  const allowed=["JSS 1","JSS 2","JSS 3","SS 1","SS 2","SS 3"];
-  if(!allowed.includes(className.trim())){alert("Please enter one of the listed class names exactly.");return;}
-  const session=prompt("Edit academic session (e.g. 2026/2027):",student.session);
-  if(session===null)return;
-  if(!/^\d{4}\/\d{4}$/.test(session.trim())){alert("Enter the session in YYYY/YYYY format, for example 2026/2027.");return;}
-  demoStudents[index]={...student,fullName:fullName.trim(),className:className.trim(),session:session.trim()};
-  try{localStorage.setItem("toodosDemoStudents",JSON.stringify(demoStudents));}
-  catch(e){demoStudents[index]=student;alert("Could not save the change in this browser.");return;}
-  renderStudents();
-  alert("Demonstration student details updated. The admission number was kept unchanged.");
-}
-function clearStudentSearch(){let search=$("studentSearch");if(search)search.value="";renderStudents();}
-$("studentSearch").addEventListener("input",renderStudents);
-$("demoStudentForm").addEventListener("submit",event=>{event.preventDefault();let fullName=$("regFullName").value.trim();if(!fullName){alert("Enter a fictional test name.");return;}let admissionNumber=nextDemoAdmission();let record={admissionNumber,fullName,className:$("regClass").value,session:$("regSession").value.trim()};demoStudents.push(record);try{localStorage.setItem("toodosDemoStudents",JSON.stringify(demoStudents));}catch(e){alert("This browser could not save the demo record. Check browser storage settings.");demoStudents.pop();return;}$("regAdmission").value=admissionNumber;renderStudents();alert("Demonstration record saved in this browser only. No student login account was created.");$("demoStudentForm").reset();$("regSession").value="2026/2027";});
-renderStudents();
+// Student records are managed through Firestore in the authenticated administrator module.
+function showStudentManager(){window.showStudentManagerFromFirebase?.();}
+function hideStudentManager(){window.hideStudentManagerFromFirebase?.();}
+function renderStudents(){window.renderStudentsFromFirebase?.();}
+function clearStudentSearch(){window.clearStudentSearchFromFirebase?.();}
 
 function renderAttempts(){$("attemptCount").textContent=attempts.length;$("attemptsList").innerHTML=attempts.length?`<div class="tablewrap"><table><tr><th>Student</th><th>Class</th><th>Score</th><th>Percentage</th><th>Date</th></tr>${attempts.map(a=>`<tr><td>${esc(a.name)}</td><td>${a.cls}</td><td>${a.score}/${a.total}</td><td>${a.percent}%</td><td>${a.date}</td></tr>`).join("")}</table></div>`:"No examination attempts recorded in this browser yet.";}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}function escAttr(s){return esc(s).replace(/"/g,"&quot;");}
@@ -169,7 +144,7 @@ $("adminLoginView").classList.add("hidden");
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { getFirestore, doc, getDoc, collection, getDocs, addDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBgUcgXyYkgHht-opjkYTyTc-OsLWHHqzg",
@@ -184,6 +159,137 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const byId = id => document.getElementById(id);
+
+let firestoreStudents = [];
+let studentsLoadError = false;
+const studentCollection = collection(db, "students");
+const allowedClasses = ["JSS 1", "JSS 2", "JSS 3", "SS 1", "SS 2", "SS 3"];
+
+function safeText(value) { return String(value ?? ""); }
+function nextAdmissionNumber() {
+  const year = new Date().getFullYear();
+  const prefix = `TSS/${year}/`;
+  const highest = firestoreStudents.reduce((max, student) => {
+    const match = safeText(student.admissionNumber).match(new RegExp(`^TSS/${year}/(\\d{3})$`));
+    return match ? Math.max(max, Number(match[1])) : max;
+  }, 0);
+  return prefix + String(highest + 1).padStart(3, "0");
+}
+
+async function loadFirestoreStudents() {
+  const box = byId("studentTable");
+  box.textContent = "Loading student records from Firestore…";
+  try {
+    const snapshot = await getDocs(studentCollection);
+    firestoreStudents = snapshot.docs.map(item => ({ firestoreId: item.id, ...item.data() }));
+    studentsLoadError = false;
+    renderFirestoreStudents();
+  } catch (error) {
+    console.error("Could not load student records:", error);
+    studentsLoadError = true;
+    byId("studentCount").textContent = "—";
+    box.textContent = "Could not load student records. Check that you are signed in as an active administrator and that Firestore rules allow administrator access.";
+    byId("studentSearchStatus").textContent = "No changes have been made.";
+  }
+}
+
+function renderFirestoreStudents() {
+  const box = byId("studentTable");
+  byId("studentCount").textContent = firestoreStudents.length;
+  const term = byId("studentSearch").value.trim().toLowerCase();
+  const filtered = firestoreStudents.filter(student =>
+    [student.admissionNumber, student.fullName, student.className, student.session]
+      .some(value => safeText(value).toLowerCase().includes(term))
+  );
+  byId("studentSearchStatus").textContent = term
+    ? `${filtered.length} of ${firestoreStudents.length} Firestore student record(s) match your search.`
+    : `Showing ${firestoreStudents.length} student record(s) from Firestore.`;
+  if (!filtered.length) {
+    box.textContent = firestoreStudents.length
+      ? "No matching student records. Check the spelling or admission number."
+      : "No student records found in Firestore yet.";
+    return;
+  }
+  box.innerHTML = `<div class="tablewrap"><table><thead><tr><th>Admission number</th><th>Full name</th><th>Class</th><th>Session</th><th>Action</th></tr></thead><tbody>${filtered.map(student => {
+    const id = encodeURIComponent(student.firestoreId);
+    return `<tr><td>${esc(safeText(student.admissionNumber))}</td><td>${esc(safeText(student.fullName))}</td><td>${esc(safeText(student.className))}</td><td>${esc(safeText(student.session))}</td><td><button type="button" class="secondary" data-edit-student="${id}">Edit</button></td></tr>`;
+  }).join("")}</tbody></table></div>`;
+  box.querySelectorAll("[data-edit-student]").forEach(button => {
+    button.addEventListener("click", () => editFirestoreStudent(decodeURIComponent(button.dataset.editStudent)));
+  });
+}
+
+async function editFirestoreStudent(firestoreId) {
+  const student = firestoreStudents.find(item => item.firestoreId === firestoreId);
+  if (!student) return;
+  const fullName = prompt("Edit full name (use fictional test details):", safeText(student.fullName));
+  if (fullName === null) return;
+  if (!fullName.trim()) { alert("Full name cannot be empty."); return; }
+  const className = prompt("Edit class (JSS 1, JSS 2, JSS 3, SS 1, SS 2 or SS 3):", safeText(student.className));
+  if (className === null) return;
+  if (!allowedClasses.includes(className.trim())) { alert("Enter one of the listed class names exactly."); return; }
+  const session = prompt("Edit academic session (e.g. 2026/2027):", safeText(student.session));
+  if (session === null) return;
+  if (!/^\d{4}\/\d{4}$/.test(session.trim())) { alert("Enter the session in YYYY/YYYY format."); return; }
+  try {
+    await updateDoc(doc(db, "students", firestoreId), {
+      fullName: fullName.trim(), className: className.trim(), session: session.trim(), updatedAt: new Date().toISOString()
+    });
+    await loadFirestoreStudents();
+    alert("Student record updated in Firestore. The admission number was not changed.");
+  } catch (error) {
+    console.error("Student update failed:", error);
+    alert("The update failed. Check administrator access and Firestore rules.");
+  }
+}
+
+window.showStudentManagerFromFirebase = () => {
+  byId("studentRegisterBox").classList.remove("hidden");
+  byId("regAdmission").value = nextAdmissionNumber();
+  byId("regFullName").focus();
+};
+window.hideStudentManagerFromFirebase = () => {
+  byId("studentRegisterBox").classList.add("hidden");
+  byId("demoStudentForm").reset();
+  byId("regSession").value = "2026/2027";
+  byId("regAdmission").value = "";
+};
+window.renderStudentsFromFirebase = loadFirestoreStudents;
+window.clearStudentSearchFromFirebase = () => { byId("studentSearch").value = ""; loadFirestoreStudents(); };
+byId("studentSearch").addEventListener("input", renderFirestoreStudents);
+byId("demoStudentForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  if (studentsLoadError || !auth.currentUser) { alert("Sign in as an active administrator before saving student records."); return; }
+  const fullName = byId("regFullName").value.trim();
+  const className = byId("regClass").value;
+  const session = byId("regSession").value.trim();
+  if (!fullName) { alert("Enter a fictional test name."); return; }
+  if (!/^\d{4}\/\d{4}$/.test(session)) { alert("Enter the academic session in YYYY/YYYY format."); return; }
+  const button = byId("saveStudentButton");
+  button.disabled = true;
+  button.textContent = "Saving…";
+  try {
+    await loadFirestoreStudents();
+    const admissionNumber = nextAdmissionNumber();
+    const duplicate = await getDocs(query(studentCollection, where("admissionNumber", "==", admissionNumber)));
+    if (!duplicate.empty) throw new Error("Admission number already exists. Refresh and try again.");
+    await addDoc(studentCollection, {
+      admissionNumber, fullName, className, session, active: true,
+      createdAt: new Date().toISOString(), recordType: "test"
+    });
+    byId("regAdmission").value = admissionNumber;
+    await loadFirestoreStudents();
+    byId("demoStudentForm").reset();
+    byId("regSession").value = "2026/2027";
+    alert(`Test student record saved in Firestore. Admission number: ${admissionNumber}. No login account was created.`);
+  } catch (error) {
+    console.error("Student registration failed:", error);
+    alert("Could not save the student record. Check the administrator login and Firestore rules, then try again.");
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save student record";
+  }
+});
 
 function showStudentPortal() {
   byId("adminLoginView").classList.add("hidden");
