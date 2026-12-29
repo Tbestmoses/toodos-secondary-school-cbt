@@ -153,6 +153,7 @@ $("adminView").classList.add("hidden");
 $("adminLoginView").classList.add("hidden");
 </script>
 <script type="module">
+  const AUTH_WORKER_URL = "https://toodos-cbt-auth.toodostech.workers.dev";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, getDocs, addDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
