@@ -155,7 +155,9 @@ const firebaseConfig = {
   appId: "1:1067847108190:web:48591efe0ac17e91ce96cf"
 };
 
-const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const AUTH_WORKER_URL = "https://toodos-cbt-auth.toodostech.workers.dev";
 const AUTH_WORKER_URL = "https://toodos-cbt-auth.toodostech.workers.dev";
 const byId = id => document.getElementById(id);
 
