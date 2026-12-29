@@ -114,6 +114,17 @@ let current=0,answers={},remaining=300,timer=null,student={},attempts=[],exam={t
 const $=id=>document.getElementById(id);
 function switchRole(role){["student","teacher","admin"].forEach(r=>$(r+"View").classList.toggle("hidden",r!==role));$("currentRole").textContent=role==="admin"?"Administrator":role[0].toUpperCase()+role.slice(1)+" Portal";if(role==="teacher")renderBank();if(role==="admin")renderAttempts();}
 function studentSignIn(){window.studentSignInWithFirebase?.();}
+  window.setStudentProfile = profile => {
+  student = {
+    name: profile.fullName,
+    id: profile.admissionNumber,
+    cls: profile.className,
+    session: profile.session
+  };
+
+  $("studentLogin").classList.add("hidden");
+  $("examReady").classList.remove("hidden");
+};
 let activeQuestions=[];
 function startExam(){if(student.cls!=="JSS 1"){alert("This demonstration contains sample questions for JSS 1 only. Teachers can add questions for other class levels.");return;}activeQuestions=bank.filter(q=>q.cls===student.cls).sort(()=>Math.random()-.5).slice(0,30);activeQuestions.forEach(q=>{q.correctText=q.opts[q.ans];q.opts.sort(()=>Math.random()-.5);});if(activeQuestions.length<1){alert("No questions have been added for this class.");return;}current=0;answers={};remaining=exam.duration*60;$("examReady").classList.add("hidden");$("examPanel").classList.remove("hidden");$("examStudent").textContent=student.name+" • "+student.id;renderQuestion();renderNav();updateProgress();timer=setInterval(()=>{remaining--;let m=Math.floor(remaining/60),s=remaining%60;$("timer").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");if(remaining<=0)submitExam(true);},1000);}
 function renderQuestion(){let q=activeQuestions[current];$("qCount").textContent=`Question ${current+1} of ${activeQuestions.length}`;$("questionArea").innerHTML=`<h3>${current+1}. ${esc(q.text)}</h3>`+q.opts.map((o,i)=>`<label class="option"><input type="radio" name="answer" ${answers[q.id]===o?"checked":""} onchange="saveAnswer('${q.id}','${escAttr(o)}')"><span><b>${"ABCD"[i]}.</b> ${esc(o)}</span></label>`).join("");renderNav();updateProgress();}
