@@ -156,8 +156,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const AUTH_WORKER_URL = "https://toodos-cbt-auth.toodostech.workers.dev";
 const byId = id => document.getElementById(id);
 
 let firestoreStudents = [];
