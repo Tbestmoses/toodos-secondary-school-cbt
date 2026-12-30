@@ -154,7 +154,6 @@ $("adminLoginView").classList.add("hidden");
 </script>
 <script type="module">
   const AUTH_WORKER_URL = "https://toodos-cbt-auth.toodostech.workers.dev";
-  const button = byId("studentLoginButton");
   const message = byId("studentLoginMessage");
   const admissionNumber = byId("studentId").value.trim();
   const password = byId("studentPassword").value;
@@ -211,6 +210,39 @@ const db = getFirestore(app);
 const AUTH_WORKER_URL = "https://toodos-cbt-auth.toodostech.workers.dev";
 const byId = id => document.getElementById(id);
 window.studentSignInWithFirebase = async function () {
+  const button = byId("studentLoginButton");
+  const message = byId("studentLoginMessage");
+  const admissionNumber = byId("studentId").value.trim();
+  const password = byId("studentPassword").value;
+
+  if (!admissionNumber || !password) {
+    message.textContent = "Enter your admission number and password.";
+    return;
+  }
+
+  button.disabled = true;
+  message.textContent = "Signing in...";
+
+  try {
+    const response = await fetch(`${AUTH_WORKER_URL}/student/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ admissionNumber, password })
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || "Student login failed.");
+
+    await signInWithCustomToken(auth, data.customToken);
+    window.setStudentProfile(data);
+    byId("studentPassword").value = "";
+    message.textContent = "Welcome, " + data.fullName + ".";
+  } catch (error) {
+    console.error("Student login error:", error);
+    message.textContent = error.message || "Unable to sign in.";
+  } finally {
+    button.disabled = false;
+  }
+};
 let firestoreStudents = [];
 let studentsLoadError = false;
 const studentCollection = collection(db, "students");
