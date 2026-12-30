@@ -209,7 +209,6 @@ const db = getFirestore(app);
 const byId = id => document.getElementById(id);
 window.studentSignInWithFirebase = async function () {
   const button = byId("studentLoginButton");
-  const message = byId("studentLoginMessage");
   const admissionNumber = byId("studentId").value.trim();
   const password = byId("studentPassword").value;
 
