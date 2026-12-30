@@ -211,7 +211,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const AUTH_WORKER_URL = "https://toodos-cbt-auth.toodostech.workers.dev";
 const byId = id => document.getElementById(id);
-
+window.studentSignInWithFirebase = async function () {
 let firestoreStudents = [];
 let studentsLoadError = false;
 const studentCollection = collection(db, "students");
