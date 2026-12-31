@@ -153,42 +153,6 @@ $("adminView").classList.add("hidden");
 $("adminLoginView").classList.add("hidden");
 </script>
 <script type="module">
-  const admissionNumber = byId("studentId").value.trim();
-  const password = byId("studentPassword").value;
-
-  if (!admissionNumber || !password) {
-    message.textContent = "Enter your admission number and password.";
-    return;
-  }
-
-  button.disabled = true;
-  message.textContent = "Signing in...";
-
-  try {
-    const response = await fetch(`${AUTH_WORKER_URL}/student/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ admissionNumber, password })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      throw new Error(data.error || "Student login failed.");
-    }
-
-    await signInWithCustomToken(auth, data.customToken);
-    window.setStudentProfile(data);
-    byId("studentPassword").value = "";
-    message.textContent = "Welcome, " + data.fullName + ".";
-
-  } catch (error) {
-    console.error("Student login error:", error);
-    message.textContent = error.message || "Unable to sign in.";
-  } finally {
-    button.disabled = false;
-  }
-};
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signInWithCustomToken, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, collection, getDocs, addDoc, updateDoc, query, where } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
